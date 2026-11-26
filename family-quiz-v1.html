@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسابقة العائلة</title>
+<style>
+:root{
+  --deep:#0C1F40; --navy:#14305E; --line:#2A4C85; --card:#112B55; --soft:#A9BEDD;
+  --gold:#E8B53A; --coral:#E1573A; --blue:#2E64B8; --teal:#178A86; --violet:#7B3FA0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{font-family:"Tajawal","Cairo","Segoe UI",system-ui,-apple-system,"Noto Naskh Arabic",sans-serif;
+ background:var(--deep);color:#fff;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+.wrap{min-height:100vh;display:flex;flex-direction:column;max-width:820px;margin:0 auto;padding:0 14px 24px}
+.wrap.stage{max-width:1180px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+.mark{display:block;width:96px;height:96px;margin:26px auto 6px}
+.mark.sm{width:62px;height:62px;margin-top:18px}
+h1{font-size:1.65rem;line-height:1.35;margin:.4rem 0 .3rem;text-align:center;font-weight:800}
+h2{font-size:1.25rem;line-height:1.4;margin:1.1rem 0 .4rem;text-align:center;font-weight:800}
+.kicker{text-align:center;color:var(--soft);font-size:.93rem;margin:0 0 1.2rem;line-height:1.7}
+.field{margin:0 0 .8rem}
+.field label,.lab{display:block;font-size:.86rem;color:#BFD0EA;margin:0 0 .35rem}
+.field input,.field select{width:100%;padding:.76rem .85rem;font-size:1rem;border-radius:11px;
+ border:1.5px solid var(--line);background:var(--card);color:#fff}
+.field input:focus,.field select:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.btn{display:block;width:100%;padding:.92rem;font-size:1.05rem;font-weight:800;color:#1B1405;background:var(--gold);
+ border:0;border-radius:12px;cursor:pointer;margin-top:.55rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:#BFD0EA;font-weight:600;font-size:.93rem;padding:.7rem}
+.btn:focus-visible,.mode:focus-visible,.chipbtn:focus-visible,.av:focus-visible,.tbtn:focus-visible,.opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.warnmsg{font-size:.86rem;color:#FFC2A8;min-height:1.2rem;margin:.4rem 0 0;text-align:center}
+.hint{font-size:.84rem;color:var(--soft);margin:.3rem 0 .2rem;line-height:1.6}
+.modes{display:grid;gap:.6rem;margin-top:.4rem}
+.mode{display:flex;align-items:center;gap:.8rem;text-align:right;width:100%;padding:.9rem;border:1.5px solid var(--line);
+ background:var(--card);border-radius:14px;color:#fff;cursor:pointer}
+.mode .ic{flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;border-radius:11px;font-size:1.15rem;color:#fff}
+.mode .tt{display:block;font-weight:800;font-size:1.04rem}
+.mode .ss{display:block;font-size:.82rem;color:var(--soft);margin-top:.15rem}
+.statusline{text-align:center;font-size:.82rem;color:var(--soft);margin:.9rem 0 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:.4rem;vertical-align:middle}
+.dot.good{background:#5FD3A6} .dot.bad{background:var(--coral)}
+
+/* اختيارات الجولة */
+.panel{background:#0F2650;border:1px solid var(--line);border-radius:14px;padding:.9rem;margin:.4rem 0 .8rem}
+.cats{display:flex;flex-wrap:wrap;gap:.4rem}
+.chipbtn{border:1.5px solid var(--line);background:transparent;color:var(--soft);border-radius:999px;padding:.42rem .85rem;font-size:.9rem;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--navy);border-color:var(--gold);color:#fff}
+.tick{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:#D5E1F3;margin:.2rem 0 .2rem;cursor:pointer}
+.tick input{width:20px;height:20px;accent-color:var(--gold)}
+
+/* الرموز */
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
+.av{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:#fff;font-size:1.35rem;cursor:pointer;display:grid;place-items:center}
+.av[aria-pressed="true"]{border-color:var(--gold);background:var(--navy);box-shadow:0 0 0 2px var(--gold) inset;color:var(--gold)}
+
+/* السؤال */
+.qhead{display:flex;align-items:center;gap:.8rem;padding:14px 0 10px}
+.ring{--p:100;flex:0 0 auto;width:66px;height:66px;border-radius:50%;
+ background:conic-gradient(var(--gold) calc(var(--p) * 1%),#1E3A6E 0);display:grid;place-items:center}
+.ring.low{background:conic-gradient(var(--coral) calc(var(--p) * 1%),#1E3A6E 0)}
+.ring b{width:52px;height:52px;border-radius:50%;background:var(--deep);display:grid;place-items:center;font-size:1.45rem;font-weight:800}
+.qmeta{flex:1}
+.qcount{font-size:.84rem;color:var(--soft)}
+.qband{display:inline-block;margin-top:.3rem;font-size:.78rem;font-weight:700;color:#FBE3B0;background:rgba(232,181,58,.16);
+ border:1px solid rgba(232,181,58,.5);border-radius:999px;padding:.16rem .65rem}
+.qband.goldq{background:var(--gold);color:#1B1405}
+.who{font-size:.9rem;color:#D5E1F3;max-width:40%;text-align:left;line-height:1.4}
+.qtext{font-size:1.28rem;font-weight:700;line-height:1.65;margin:.2rem 0 1rem}
+.opts{display:grid;gap:.6rem;margin-bottom:.9rem}
+.opt{display:flex;align-items:center;gap:.7rem;width:100%;text-align:right;padding:.88rem .9rem;border:0;border-radius:13px;
+ color:#fff;font-size:1.02rem;font-weight:600;line-height:1.5;cursor:pointer}
+.opt .sign{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;font-size:.95rem;background:rgba(0,0,0,.22);border-radius:8px}
+.o0{background:var(--coral)} .o1{background:var(--blue)} .o2{background:var(--teal)} .o3{background:var(--violet)}
+.opts.view .opt{cursor:default}
+.opts.locked .opt{cursor:default;opacity:.35}
+.opts.locked .opt.right{opacity:1;box-shadow:0 0 0 3px #fff inset}
+.opts.locked .opt.chosen{opacity:1}
+.opts.locked .opt.chosen:not(.right){box-shadow:0 0 0 3px #FFC2A8 inset}
+.fb{margin-top:auto;border-radius:14px;padding:1rem;background:#0A1C3B;border:1px solid var(--line)}
+.verdict{font-size:1.2rem;font-weight:800;margin:0 0 .35rem}
+.why{font-size:.94rem;color:#D0DDF0;line-height:1.75;margin:0}
+.gain{float:left;font-weight:800;color:var(--gold)}
+.isok{color:#8FE0C9} .isno{color:#FFC2A8}
+
+/* النتائج */
+.scoreBig{font-size:3.4rem;font-weight:800;text-align:center;line-height:1;margin:.5rem 0 .15rem;color:var(--gold)}
+.scoreLbl{text-align:center;color:var(--soft);font-size:.92rem;margin:0 0 1rem;line-height:1.7}
+.rev{background:#0A1C3B;border-radius:12px;padding:.5rem .85rem;margin-bottom:.9rem}
+.rev h3{font-size:.96rem;margin:.6rem 0 .45rem;color:#FBE3B0}
+.rev ul{margin:0 0 .7rem;padding:0 1.05rem 0 0;font-size:.9rem;color:#D0DDF0;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:.55rem .5rem;border-bottom:1px solid #22457C;text-align:right}
+th{color:var(--soft);font-weight:700;font-size:.8rem}
+td.n{font-weight:800;color:var(--gold);text-align:left;direction:ltr}
+th.n{text-align:left}
+.rank{color:var(--soft);width:2ch}
+.tdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:.35rem;vertical-align:middle}
+
+/* المضيف */
+.pin{display:flex;align-items:center;justify-content:center;gap:.9rem;background:#fff;color:var(--navy);
+ border-radius:16px;padding:.9rem 1.1rem;margin:.3rem 0 .6rem}
+.pin .lab2{font-size:.9rem;font-weight:700;color:#4A6B99}
+.pin .val{font-size:2.9rem;font-weight:800;letter-spacing:.16em;direction:ltr;line-height:1}
+.joinurl{text-align:center;font-size:.86rem;color:var(--soft);word-break:break-all;margin:0 0 1rem;direction:ltr}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.2rem 0 1rem;justify-content:center}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;font-size:.92rem}
+.counter{text-align:center;font-size:1.05rem;color:#D0DDF0;margin:.2rem 0 .8rem}
+.counter b{font-size:1.8rem;color:#fff;font-weight:800}
+.dist{display:grid;gap:.45rem;margin:.6rem 0 1rem}
+.dist .d{display:flex;align-items:center;gap:.6rem;font-size:.92rem}
+.dist .d.right{font-weight:800}
+.dist .bar{height:18px;border-radius:5px;min-width:4px;transition:width .5s ease}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;align-items:end;margin:1rem 0 1.2rem}
+.pod{background:var(--card);border-radius:12px 12px 0 0;padding:.75rem .5rem;text-align:center;border:1px solid var(--line);border-bottom:0}
+.pod .pl{font-size:1.5rem;font-weight:800;color:var(--gold)}
+.pod .av2{font-size:1.5rem;line-height:1.2}
+.pod .nm{font-weight:800;font-size:.98rem;line-height:1.4;word-break:break-word}
+.pod .sc{font-size:.82rem;color:var(--soft)}
+.pod.p1{padding-top:1.7rem;background:var(--navy);border-color:var(--gold)}
+.pod.p2{padding-top:1.05rem}
+.waiting{text-align:center;color:var(--soft);font-size:1rem;margin:2rem 0;line-height:2}
+.bigmsg{text-align:center;font-size:1.6rem;font-weight:800;margin:1.6rem 0 .5rem}
+.myrank{text-align:center;font-size:1rem;color:#D0DDF0;margin:.2rem 0 1rem}
+.myrank b{color:#fff;font-size:1.5rem}
+
+/* جهاز واحد */
+.strip{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;padding-top:12px}
+.strip .t{border-radius:999px;padding:.35rem .9rem;font-weight:700;font-size:.95rem;color:#fff}
+.strip .t b{margin-right:.45rem}
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.7rem 0 .2rem}
+.tbtn{padding:.8rem .5rem;border-radius:12px;border:3px solid transparent;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;opacity:.5}
+.tbtn[aria-pressed="true"]{opacity:1;border-color:#fff}
+
+details{background:var(--card);border-radius:12px;padding:.7rem .9rem;margin:.7rem 0;font-size:.88rem;color:#D0DDF0}
+details summary{cursor:pointer;font-weight:700;color:#fff}
+pre{white-space:pre-wrap;word-break:break-word;background:#0A1C3B;border-radius:9px;padding:.7rem;font-size:.74rem;
+ direction:ltr;text-align:left;overflow:auto;max-height:300px;line-height:1.55}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:640px){ .opts{grid-template-columns:1fr 1fr} h1{font-size:2rem} .qtext{font-size:1.42rem} }
+@media (min-width:900px){
+  .stage .qtext{font-size:2.1rem;text-align:center}
+  .stage .ring{width:96px;height:96px} .stage .ring b{width:78px;height:78px;font-size:2.2rem}
+  .stage .opt{font-size:1.25rem;padding:1.15rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+
+<!-- ===== الرئيسية ===== -->
+<section id="sHome" class="screen on">
+  <div data-mark></div>
+  <h1>مسابقة العائلة</h1>
+  <p class="kicker">أسئلة متنوعة في الدين وعُمان والعلوم واللغة والألغاز والرياضة وغيرها — للصغار والكبار</p>
+  <div class="modes">
+    <button class="mode" id="mJoin"><span class="ic" style="background:var(--teal)">&#9654;&#xFE0E;</span><span><span class="tt">انضمام إلى مسابقة</span><span class="ss">أدخل رمز الغرفة الظاهر على الشاشة</span></span></button>
+    <button class="mode" id="mHost"><span class="ic" style="background:var(--coral)">&#9679;</span><span><span class="tt">بدء مسابقة جماعية</span><span class="ss">كل فرد يجيب من جواله، والأسئلة على الشاشة الكبيرة</span></span></button>
+    <button class="mode" id="mParty"><span class="ic" style="background:var(--violet)">&#9670;</span><span><span class="tt">جهاز واحد — فرق تتناوب</span><span class="ss">شاشة واحدة، والمقدّم يحتسب نقاط كل فريق</span></span></button>
+    <button class="mode" id="mSolo"><span class="ic" style="background:var(--blue)">&#9733;</span><span><span class="tt">اللعب الفردي</span><span class="ss">يعمل دون إنترنت ويحفظ أفضل نتيجة لك</span></span></button>
+  </div>
+  <p class="statusline" id="netLine"></p>
+  <button class="btn ghost" id="mSettings" style="margin-top:.8rem">إعدادات الاتصال</button>
+</section>
+
+<!-- ===== إعدادات الاتصال ===== -->
+<section id="sSettings" class="screen">
+  <h2 style="margin-top:22px">إعدادات الاتصال</h2>
+  <p class="kicker">المسابقة الجماعية تحتاج مخزنًا مشتركًا. أما «جهاز واحد» و«اللعب الفردي» فيعملان في كل الأحوال.</p>
+  <div class="field">
+    <label for="bk">المخزن</label>
+    <select id="bk">
+      <option value="local">تجربة محلية — نافذتان على نفس الجهاز</option>
+      <option value="firebase">Firebase Realtime Database</option>
+      <option value="gas">Google Apps Script</option>
+    </select>
+  </div>
+  <div class="field" id="fbWrap">
+    <label for="fbUrl">رابط قاعدة Firebase</label>
+    <input id="fbUrl" type="url" dir="ltr" placeholder="https://xxx-default-rtdb.firebaseio.com">
+  </div>
+  <div class="field" id="gasWrap">
+    <label for="gasUrl">رابط تطبيق الويب في Apps Script</label>
+    <input id="gasUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/..../exec">
+  </div>
+  <button class="btn" id="saveCfg">احفظ واختبر الاتصال</button>
+  <p class="warnmsg" id="cfgMsg"></p>
+
+  <details id="fbHelp">
+    <summary>خطوات إعداد Firebase</summary>
+    <ol style="padding:0 1.1rem 0 0;line-height:2">
+      <li>افتح console.firebase.google.com بحساب Google وأنشئ مشروعًا جديدًا.</li>
+      <li>من القائمة الجانبية اختر Databases &amp; Storage ثم Realtime Database ثم Create database.</li>
+      <li>اختر الموقع، ثم اختر Test mode، ثم Done.</li>
+      <li>انسخ رابط القاعدة الظاهر أعلى الصفحة والصقه في الحقل أعلاه.</li>
+    </ol>
+    <p>تُحفظ غرف هذه المسابقة تحت المسار rooms باسم يبدأ بـ fam_، فتعمل مع القاعدة نفسها التي تستخدمها في مسابقات أخرى دون تعارض.</p>
+    <p>وضع الاختبار مؤقت. إن اقترب انتهاؤه الصق هذه القواعد في تبويب Rules لتُبقي مسار rooms وحده مفتوحًا:</p>
+    <pre>{
+  "rules": {
+    "rooms": { ".read": true, ".write": true },
+    "$other": { ".read": false, ".write": false }
+  }
+}</pre>
+  </details>
+
+  <details id="gasHelp">
+    <summary>شفرة Google Apps Script — انسخها كما هي</summary>
+    <p>أنشئ مشروعًا في script.google.com، الصق الشفرة، ثم Deploy كتطبيق ويب بصلاحية «أي شخص»، وانسخ الرابط أعلاه.</p>
+    <pre id="gasCode"></pre>
+  </details>
+  <button class="btn ghost" id="cfgBack">رجوع</button>
+</section>
+
+<!-- ===== انضمام ===== -->
+<section id="sJoin" class="screen">
+  <h2 style="margin-top:22px">انضمام إلى المسابقة</h2>
+  <p class="kicker">أدخل الرمز المعروض على الشاشة</p>
+  <div class="field"><label for="jp">رمز الغرفة</label><input id="jp" inputmode="numeric" maxlength="4" dir="ltr" style="font-size:1.6rem;letter-spacing:.35em;text-align:center"></div>
+  <div class="field"><label for="jn">الاسم</label><input id="jn" type="text" maxlength="20" placeholder="اسمك أو لقبك"></div>
+  <div class="field"><span class="lab">اختر رمزك</span><div class="avs" id="jAvs"></div></div>
+  <div class="field"><label for="jt">الفريق</label><select id="jt"></select></div>
+  <button class="btn" id="doJoin">انضم</button>
+  <p class="warnmsg" id="joinMsg"></p>
+  <button class="btn ghost" id="joinBack">رجوع</button>
+</section>
+
+<!-- ===== المضيف ===== -->
+<section id="sHost" class="screen">
+  <div id="hostLobby">
+    <h2 style="margin-top:18px">غرفة المسابقة جاهزة</h2>
+    <div class="pin"><span class="lab2">رمز الغرفة</span><span class="val" id="pinVal">----</span></div>
+    <p class="joinurl" id="joinUrl"></p>
+    <p class="counter">انضم <b id="joinCount">0</b> من أفراد العائلة</p>
+    <div class="chips" id="chips"></div>
+    <div class="panel" id="hPick"></div>
+    <button class="btn" id="startQuiz" disabled>ابدأ السؤال الأول</button>
+    <p class="warnmsg" id="hMsg"></p>
+    <button class="btn ghost" id="hostQuit">إنهاء الغرفة</button>
+  </div>
+
+  <div id="hostQ" hidden>
+    <div class="qhead">
+      <div class="ring" id="hRing"><b>20</b></div>
+      <div class="qmeta"><div class="qcount" id="hCount"></div><span class="qband" id="hBand"></span></div>
+    </div>
+    <p class="qtext" id="hText"></p>
+    <div class="opts view" id="hOpts"></div>
+    <p class="counter"><b id="hAns">0</b> إجابة وردت من <span id="hOf">0</span></p>
+    <button class="btn" id="hReveal">أغلق السؤال واعرض الإجابة</button>
+  </div>
+
+  <div id="hostRev" hidden>
+    <div style="text-align:center;margin-top:16px"><span class="qband" id="rBand"></span></div>
+    <p class="qtext" id="rRight" style="text-align:center;margin-top:.7rem"></p>
+    <p class="why" id="rWhy" style="text-align:center"></p>
+    <div class="dist" id="dist"></div>
+    <h2 style="font-size:1.1rem">الترتيب</h2>
+    <table id="liveBoard"><thead><tr><th class="rank">#</th><th>الاسم</th><th>الصحيحة</th><th class="n">النقاط</th></tr></thead><tbody></tbody></table>
+    <button class="btn" id="hNext">السؤال التالي</button>
+  </div>
+
+  <div id="hostEnd" hidden>
+    <h1 style="margin-top:18px">النتائج النهائية</h1>
+    <div class="podium" id="podium"></div>
+    <table id="finalBoard"><thead><tr><th class="rank">#</th><th>الاسم</th><th>الصحيحة</th><th class="n">النقاط</th></tr></thead><tbody></tbody></table>
+    <div id="teamWrap" hidden>
+      <h2 style="font-size:1.1rem">ترتيب الفرق</h2>
+      <p class="hint" style="text-align:center">يُرتَّب الفريق بمتوسط نقاط أفراده، فلا يُظلم الفريق الأقل عددًا.</p>
+      <table id="teamBoard"><thead><tr><th class="rank">#</th><th>الفريق</th><th>الأفراد</th><th class="n">المتوسط</th></tr></thead><tbody></tbody></table>
+    </div>
+    <button class="btn ghost" id="hHome">رجوع للرئيسية</button>
+  </div>
+</section>
+
+<!-- ===== المشارك ===== -->
+<section id="sPlay" class="screen">
+  <div id="pWait">
+    <div data-mark="sm"></div>
+    <p class="bigmsg" id="pHello"></p>
+    <p class="waiting">أنت في الغرفة.<br>انتظر حتى يبدأ المقدّم السؤال الأول.</p>
+  </div>
+
+  <div id="pQ" hidden>
+    <div class="qhead">
+      <div class="ring" id="pRing"><b>20</b></div>
+      <div class="qmeta"><div class="qcount" id="pCount"></div><span class="qband" id="pBand"></span></div>
+    </div>
+    <p class="qtext" id="pText"></p>
+    <div class="opts" id="pOpts"></div>
+    <p class="waiting" id="pSent" hidden></p>
+  </div>
+
+  <div id="pRev" hidden>
+    <p class="bigmsg" id="pVerdict"></p>
+    <p class="myrank" id="pRank"></p>
+    <div class="fb" style="margin-top:0"><p class="verdict" id="pRight" style="font-size:1.02rem"></p><p class="why" id="pWhy"></p></div>
+    <p class="waiting">انتظر السؤال التالي.</p>
+  </div>
+
+  <div id="pEnd" hidden>
+    <div data-mark="sm"></div>
+    <div class="scoreBig" id="pFinal">0</div>
+    <p class="scoreLbl" id="pFinalLbl"></p>
+    <div class="rev" id="pRev2"></div>
+    <button class="btn ghost" id="pHome">رجوع للرئيسية</button>
+  </div>
+</section>
+
+<!-- ===== اللعب الفردي: البداية ===== -->
+<section id="sSoloStart" class="screen">
+  <div data-mark="sm"></div>
+  <h2>اللعب الفردي</h2>
+  <p class="kicker">يعمل دون إنترنت. اختر المستوى والمجالات ثم ابدأ.</p>
+  <div class="field"><label for="sn">الاسم</label><input id="sn" type="text" maxlength="20" placeholder="اسمك أو لقبك"></div>
+  <div class="panel" id="sPick"></div>
+  <button class="btn" id="soloGo" disabled>ابدأ</button>
+  <p class="warnmsg" id="sMsg"></p>
+  <button class="btn ghost" id="soloBack">رجوع</button>
+</section>
+
+<!-- ===== اللعب الفردي: الأسئلة ===== -->
+<section id="sSolo" class="screen">
+  <div class="qhead">
+    <div class="ring" id="sRing"><b>20</b></div>
+    <div class="qmeta"><div class="qcount" id="sCount"></div><span class="qband" id="sBand"></span></div>
+    <div class="who" id="sWho"></div>
+  </div>
+  <p class="qtext" id="sText"></p>
+  <div class="opts" id="sOpts"></div>
+  <div class="fb" id="sFb" hidden>
+    <p class="verdict" id="sVerdict"></p>
+    <p class="why" id="sWhy"></p>
+    <button class="btn" id="sNext">السؤال التالي</button>
+  </div>
+  <button class="btn ghost" id="sQuit" style="margin-top:.8rem">إنهاء الجولة</button>
+</section>
+
+<!-- ===== اللعب الفردي: النتيجة ===== -->
+<section id="sSoloDone" class="screen">
+  <div data-mark="sm"></div>
+  <p class="kicker" id="whoLine" style="margin-bottom:.2rem"></p>
+  <div class="scoreBig" id="finalScore">0</div>
+  <p class="scoreLbl" id="finalLbl"></p>
+  <div class="rev" id="rev"></div>
+  <button class="btn" id="soloAgain">جولة جديدة بالاختيارات نفسها</button>
+  <button class="btn ghost" id="soloHome">رجوع للرئيسية</button>
+</section>
+
+<!-- ===== جهاز واحد: الإعداد ===== -->
+<section id="sPartySetup" class="screen">
+  <div data-mark="sm"></div>
+  <h2>جهاز واحد — فرق تتناوب</h2>
+  <p class="kicker">يُعرض السؤال على شاشة واحدة، وتتشاور الفرق، ثم يضغط المقدّم على الفرق التي أجابت إجابة صحيحة.</p>
+  <div class="field"><label for="ptN">عدد الفرق</label>
+    <select id="ptN"><option value="2" selected>فريقان</option><option value="3">ثلاثة فرق</option><option value="4">أربعة فرق</option></select>
+  </div>
+  <div id="ptNames"></div>
+  <div class="panel" id="pPick"></div>
+  <button class="btn" id="partyGo">ابدأ</button>
+  <p class="warnmsg" id="ptMsg"></p>
+  <button class="btn ghost" id="partyBack">رجوع</button>
+</section>
+
+<!-- ===== جهاز واحد: اللعب ===== -->
+<section id="sParty" class="screen">
+  <div class="strip" id="pyStrip"></div>
+  <div class="qhead">
+    <div class="ring" id="pyRing"><b>20</b></div>
+    <div class="qmeta"><div class="qcount" id="pyCount"></div><span class="qband" id="pyBand"></span></div>
+  </div>
+  <p class="qtext" id="pyText"></p>
+  <div class="opts view" id="pyOpts"></div>
+  <button class="btn" id="pyReveal">اعرض الإجابة</button>
+  <div class="fb" id="pyFb" hidden>
+    <p class="verdict" id="pyRight"></p>
+    <p class="why" id="pyWhy"></p>
+    <p class="hint" style="margin-top:.8rem" id="pyAsk">من أجاب إجابة صحيحة؟</p>
+    <div class="tbtns" id="pyTeams"></div>
+    <button class="btn" id="pyNext">احتسب وانتقل للتالي</button>
+  </div>
+  <button class="btn ghost" id="pyQuit" style="margin-top:.8rem">إنهاء الجولة</button>
+</section>
+
+<!-- ===== جهاز واحد: النتيجة ===== -->
+<section id="sPartyEnd" class="screen">
+  <h1 style="margin-top:20px">الفريق الفائز</h1>
+  <div class="podium" id="pyPodium"></div>
+  <table id="pyBoard"><thead><tr><th class="rank">#</th><th>الفريق</th><th></th><th class="n">النقاط</th></tr></thead><tbody></tbody></table>
+  <button class="btn" id="pyAgain">جولة جديدة بالفرق نفسها</button>
+  <button class="btn ghost" id="pyHome">رجوع للرئيسية</button>
+</section>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   بنك الأسئلة
+   c: المجال   l: المستوى (1 سهل، 2 متوسط، 3 صعب)   a: رقم الخيار الصحيح بدءًا من 0
+   لإضافة سؤال: انسخ سطرًا وعدّله، وأبقِ أربعة خيارات.
+   ============================================================ */
+const CATS = {
+  din:"دين وقيم", oman:"عُمان", sci:"علوم وطبيعة", geo:"جغرافيا",
+  lang:"لغة عربية", math:"أرقام وألغاز", gen:"ثقافة وتاريخ", sport:"رياضة"
+};
+const LVL = {1:"سهل", 2:"متوسط", 3:"صعب"};
+
+const BANK = [
+ /* ---- دين وقيم ---- */
+ {c:"din", l:1, q:"كم عدد الصلوات المفروضة في اليوم والليلة؟", o:["ثلاث","خمس","سبع","أربع"], a:1,
+  why:"الفجر والظهر والعصر والمغرب والعشاء."},
+ {c:"din", l:1, q:"في أي شهر يصوم المسلمون؟", o:["شعبان","شوال","رمضان","محرم"], a:2,
+  why:"رمضان هو الشهر التاسع في التقويم الهجري."},
+ {c:"din", l:1, q:"أي نبي التقمه الحوت؟", o:["يونس","موسى","نوح","يوسف"], a:0,
+  why:"ولذلك يُلقَّب بذي النون، والنون هو الحوت."},
+ {c:"din", l:1, q:"كم ركعة في صلاة المغرب؟", o:["ركعتان","ثلاث ركعات","أربع ركعات","خمس ركعات"], a:1,
+  why:"المغرب ثلاث ركعات، وهي وتر صلاة النهار."},
+ {c:"din", l:2, q:"كم عدد سور القرآن الكريم؟", o:["110","114","120","99"], a:1,
+  why:"أولها الفاتحة وآخرها سورة الناس."},
+ {c:"din", l:2, q:"ما أطول سورة في القرآن الكريم؟", o:["آل عمران","النساء","البقرة","الكهف"], a:2,
+  why:"سورة البقرة، وعدد آياتها 286 آية."},
+ {c:"din", l:2, q:"من أول مؤذن في الإسلام؟", o:["بلال بن رباح","عمار بن ياسر","أبو بكر الصديق","سلمان الفارسي"], a:0,
+  why:"اختاره النبي صلى الله عليه وسلم لحسن صوته."},
+ {c:"din", l:3, q:"ما السورة التي لا تبدأ بالبسملة؟", o:["الأنفال","التوبة","يس","الملك"], a:1,
+  why:"سورة التوبة، وتُسمّى أيضًا سورة براءة."},
+ {c:"din", l:3, q:"كم عدد الأنبياء والرسل المذكورين بأسمائهم في القرآن الكريم؟", o:["25","30","18","40"], a:0,
+  why:"ذُكر خمسة وعشرون نبيًّا ورسولًا بأسمائهم."},
+
+ /* ---- عُمان ---- */
+ {c:"oman", l:1, q:"ما عاصمة سلطنة عُمان؟", o:["صلالة","صحار","مسقط","نزوى"], a:2,
+  why:"مسقط هي العاصمة وأكبر المدن."},
+ {c:"oman", l:1, q:"ما عملة سلطنة عُمان؟", o:["الدرهم","الريال العماني","الدينار","الجنيه"], a:1,
+  why:"والريال العماني يساوي ألف بيسة."},
+ {c:"oman", l:1, q:"ما مركز محافظة مسندم؟", o:["دبا","خصب","بخا","مدحاء"], a:1,
+  why:"خصب مركز المحافظة، ومسندم تطل على مضيق هرمز."},
+ {c:"oman", l:2, q:"ما أعلى جبل في سلطنة عُمان؟", o:["جبل شمس","الجبل الأخضر","جبل سمحان","جبل حفيت"], a:0,
+  why:"جبل شمس يتجاوز ارتفاعه ثلاثة آلاف متر."},
+ {c:"oman", l:2, q:"بماذا تشتهر محافظة ظفار في فصل الصيف؟", o:["الثلوج","موسم الخريف","العواصف الرملية","الجفاف"], a:1,
+  why:"يهطل الرذاذ ويغطي الضباب الجبال فتكتسي بالخضرة."},
+ {c:"oman", l:2, q:"أي شجرة تشتهر بها ظفار منذ القدم؟", o:["النخيل","اللبان","السدر","الغاف"], a:1,
+  why:"كان اللبان العماني يُصدَّر عبر طرق التجارة القديمة."},
+ {c:"oman", l:2, q:"على أي مضيق تطل محافظة مسندم؟", o:["باب المندب","جبل طارق","هرمز","البوسفور"], a:2,
+  why:"مضيق هرمز من أهم الممرات البحرية في العالم."},
+ {c:"oman", l:2, q:"ما الطبق العماني الذي يُطهى في حفرة تحت الأرض أيام العيد؟", o:["المضروبة","الشوا","الهريس","المقلاي"], a:1,
+  why:"يُتبَّل اللحم ويُلَفّ ثم يُدفن في التنور الأرضي ساعات طويلة."},
+ {c:"oman", l:3, q:"في أي ولاية تقع محمية رأس الجنز للسلاحف؟", o:["صور","مطرح","صحار","عبري"], a:0,
+  why:"تأتي إليها السلاحف الخضراء لتضع بيضها على الشاطئ."},
+ {c:"oman", l:3, q:"ما الدول التي تحدّ سلطنة عُمان برًّا؟", o:["السعودية والإمارات واليمن","الكويت وقطر والبحرين","العراق والأردن والسعودية","إيران واليمن والإمارات"], a:0,
+  why:"وتطل عُمان بحرًا على بحر العرب وبحر عُمان والخليج العربي."},
+
+ /* ---- علوم وطبيعة ---- */
+ {c:"sci", l:1, q:"ما أكبر كوكب في المجموعة الشمسية؟", o:["الأرض","المريخ","المشتري","زحل"], a:2,
+  why:"المشتري أكبر من الأرض بأكثر من ألف مرة حجمًا."},
+ {c:"sci", l:1, q:"كم رِجلًا للعنكبوت؟", o:["ست","ثماني","أربع","عشر"], a:1,
+  why:"للحشرات ست أرجل، فالعنكبوت ليس حشرة."},
+ {c:"sci", l:1, q:"ما أسرع حيوان بري؟", o:["الأسد","الحصان","الفهد","الغزال"], a:2,
+  why:"يبلغ الفهد سرعات عالية جدًّا لمسافات قصيرة."},
+ {c:"sci", l:1, q:"أي كوكب يُسمّى الكوكب الأحمر؟", o:["الزهرة","المريخ","عطارد","نبتون"], a:1,
+  why:"لونه الأحمر سببه أكاسيد الحديد في تربته."},
+ {c:"sci", l:1, q:"أي هذه الحيوانات من الثدييات؟", o:["الحوت","سمك القرش","التمساح","السلحفاة"], a:0,
+  why:"الحوت يتنفس الهواء ويُرضع صغاره."},
+ {c:"sci", l:2, q:"ما الغاز الذي تمتصه النباتات من الهواء لتصنع غذاءها؟", o:["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الهيليوم"], a:1,
+  why:"وتُطلق الأكسجين في عملية البناء الضوئي."},
+ {c:"sci", l:2, q:"ما أكبر عضو في جسم الإنسان؟", o:["الكبد","الجلد","الرئتان","الدماغ"], a:1,
+  why:"الجلد يغطي الجسم كله ويحميه."},
+ {c:"sci", l:2, q:"عند كم درجة مئوية يغلي الماء النقي عند مستوى سطح البحر؟", o:["50","90","100","150"], a:2,
+  why:"ويتجمد عند صفر درجة مئوية."},
+ {c:"sci", l:3, q:"كم عدد عظام جسم الإنسان البالغ؟", o:["206","300","156","250"], a:0,
+  why:"يولد الطفل بنحو 300 عظمة يلتحم بعضها مع النمو."},
+ {c:"sci", l:3, q:"كم قلبًا للأخطبوط؟", o:["قلب واحد","قلبان","ثلاثة قلوب","أربعة قلوب"], a:2,
+  why:"قلبان يضخان الدم إلى الخياشيم، وقلب يضخه إلى بقية الجسم."},
+ {c:"sci", l:3, q:"ما أقرب كوكب إلى الشمس؟", o:["عطارد","الزهرة","الأرض","المريخ"], a:0,
+  why:"عطارد أصغر كواكب المجموعة الشمسية وأقربها إلى الشمس."},
+
+ /* ---- جغرافيا ---- */
+ {c:"geo", l:1, q:"كم عدد قارات العالم؟", o:["خمس","ست","سبع","ثماني"], a:2,
+  why:"آسيا وأفريقيا وأوروبا وأمريكا الشمالية وأمريكا الجنوبية وأستراليا والقارة القطبية الجنوبية."},
+ {c:"geo", l:1, q:"في أي مدينة يقع برج إيفل؟", o:["لندن","روما","باريس","مدريد"], a:2,
+  why:"بُني في باريس أواخر القرن التاسع عشر."},
+ {c:"geo", l:2, q:"ما أكبر محيط في العالم؟", o:["الأطلسي","الهندي","الهادئ","المتجمد الشمالي"], a:2,
+  why:"المحيط الهادئ أكبر من مساحة اليابسة كلها."},
+ {c:"geo", l:2, q:"ما عاصمة اليابان؟", o:["بكين","سول","طوكيو","بانكوك"], a:2,
+  why:"وبكين عاصمة الصين، وسول عاصمة كوريا الجنوبية."},
+ {c:"geo", l:2, q:"ما أطول نهر في العالم بحسب أغلب المراجع؟", o:["النيل","الأمازون","الفرات","المسيسيبي"], a:0,
+  why:"وينافسه نهر الأمازون في بعض القياسات."},
+ {c:"geo", l:2, q:"ما أعلى قمة جبلية في العالم؟", o:["كليمنجارو","إيفرست","مون بلان","أكونكاغوا"], a:1,
+  why:"تقع قمة إيفرست في جبال الهيمالايا."},
+ {c:"geo", l:2, q:"ما أكبر صحراء حارة في العالم؟", o:["الربع الخالي","الصحراء الكبرى","صحراء غوبي","رمال الوهيبة"], a:1,
+  why:"تمتد الصحراء الكبرى في شمال أفريقيا."},
+ {c:"geo", l:3, q:"ما عاصمة أستراليا؟", o:["سيدني","ملبورن","كانبرا","بيرث"], a:2,
+  why:"سيدني أكبر مدنها، لكن العاصمة كانبرا."},
+ {c:"geo", l:3, q:"ما أكبر دولة في العالم مساحة؟", o:["كندا","الصين","روسيا","الولايات المتحدة"], a:2,
+  why:"تمتد روسيا في قارتي أوروبا وآسيا."},
+
+ /* ---- لغة عربية ---- */
+ {c:"lang", l:1, q:"ما جمع كلمة «كتاب»؟", o:["كتابات","كُتُب","كاتبون","مكتبة"], a:1,
+  why:"كتاب ← كُتُب، مثل: رسول ← رُسُل."},
+ {c:"lang", l:1, q:"ما ضد كلمة «شجاع»؟", o:["قوي","جبان","سريع","كريم"], a:1,
+  why:"الشجاع يُقدم، والجبان يتراجع خوفًا."},
+ {c:"lang", l:1, q:"كم عدد حروف اللغة العربية؟", o:["26","28","30","24"], a:1,
+  why:"من الألف إلى الياء ثمانية وعشرون حرفًا."},
+ {c:"lang", l:1, q:"ما مفرد كلمة «أصدقاء»؟", o:["صديق","صداقة","مُصادِق","صِدق"], a:0,
+  why:"صديق ← أصدقاء."},
+ {c:"lang", l:2, q:"ما اسم صغير الأسد؟", o:["الجرو","الشبل","المُهر","الحُوار"], a:1,
+  why:"والمهر صغير الحصان، والحُوار صغير الناقة، والجرو صغير الكلب."},
+ {c:"lang", l:2, q:"أي كلمة مما يلي اسم من أسماء الأسد؟", o:["الليث","الصقر","الجواد","الذئب"], a:0,
+  why:"ومن أسمائه أيضًا: الغضنفر والضرغام والهزبر."},
+ {c:"lang", l:2, q:"من يُلقَّب بأمير الشعراء؟", o:["المتنبي","أحمد شوقي","حافظ إبراهيم","أبو تمام"], a:1,
+  why:"بويع أحمد شوقي بإمارة الشعر في القاهرة سنة 1927."},
+ {c:"lang", l:3, q:"ما معنى كلمة «اليَراع»؟", o:["السيف","القلم","الحصان","الرمح"], a:1,
+  why:"اليراع هو القلم، وأصله القصب الذي كان يُكتب به."},
+ {c:"lang", l:3, q:"ما معنى كلمة «الوغى»؟", o:["المطر","الحرب","الصحراء","الليل"], a:1,
+  why:"الوغى: الحرب وما فيها من أصوات وجلبة."},
+
+ /* ---- أرقام وألغاز ---- */
+ {c:"math", l:1, q:"كم حاصل ضرب 7 × 8؟", o:["54","56","64","48"], a:1,
+  why:"7 × 8 = 56."},
+ {c:"math", l:1, q:"لغز: ما الشيء الذي له أسنان ولا يعض؟", o:["المشط","القطة","السمكة","الساعة"], a:0,
+  why:"أسنان المشط لتسريح الشعر لا للعض."},
+ {c:"math", l:1, q:"لغز: ما الشيء الذي كلما أخذتَ منه كبُر؟", o:["الكعكة","الحفرة","الماء","الرمل"], a:1,
+  why:"كلما أخذت من تراب الحفرة اتسعت."},
+ {c:"math", l:2, q:"كم ثانية في الساعة الواحدة؟", o:["600","3600","6000","360"], a:1,
+  why:"60 دقيقة × 60 ثانية = 3600 ثانية."},
+ {c:"math", l:2, q:"كم مجموع زوايا المثلث؟", o:["90 درجة","180 درجة","270 درجة","360 درجة"], a:1,
+  why:"في أي مثلث يكون المجموع 180 درجة."},
+ {c:"math", l:2, q:"كم يومًا في السنة الكبيسة؟", o:["364","365","366","367"], a:2,
+  why:"يُضاف يوم 29 فبراير كل أربع سنوات تقريبًا."},
+ {c:"math", l:2, q:"لغز: ما الشيء الذي يمشي بلا أرجل ويبكي بلا عيون؟", o:["السحاب","النهر","الريح","الظل"], a:0,
+  why:"السحاب يسير في السماء ويُنزل المطر."},
+ {c:"math", l:3, q:"كم يساوي 15٪ من 200؟", o:["15","20","30","45"], a:2,
+  why:"10٪ من 200 = 20، و5٪ = 10، فالمجموع 30."},
+ {c:"math", l:3, q:"عمر أحمد ضعف عمر أخته، وعمرها 6 سنوات. كم سيكون عمر أحمد بعد 4 سنوات؟", o:["12","16","14","10"], a:1,
+  why:"عمره الآن 12 سنة، وبعد 4 سنوات يصبح 16."},
+ {c:"math", l:3, q:"ما العدد التالي في السلسلة: 2، 4، 8، 16، ...؟", o:["18","24","32","20"], a:2,
+  why:"كل عدد ضعف الذي قبله: 16 × 2 = 32."},
+
+ /* ---- ثقافة وتاريخ ---- */
+ {c:"gen", l:1, q:"كم لونًا في قوس المطر؟", o:["خمسة","ستة","سبعة","تسعة"], a:2,
+  why:"الأحمر والبرتقالي والأصفر والأخضر والأزرق والنيلي والبنفسجي."},
+ {c:"gen", l:1, q:"بماذا يُلقَّب الجمل؟", o:["ملك الغابة","سفينة الصحراء","صديق البحر","حارس الليل"], a:1,
+  why:"لقدرته على قطع الصحراء أيامًا دون ماء."},
+ {c:"gen", l:1, q:"أي فصل يأتي بعد الشتاء؟", o:["الصيف","الربيع","الخريف","الشتاء مرة أخرى"], a:1,
+  why:"الشتاء ثم الربيع ثم الصيف ثم الخريف."},
+ {c:"gen", l:2, q:"من يُنسب إليه اختراع الهاتف؟", o:["توماس إديسون","ألكسندر غراهام بيل","إسحاق نيوتن","غولييلمو ماركوني"], a:1,
+  why:"سجّل براءة اختراع الهاتف سنة 1876."},
+ {c:"gen", l:2, q:"بماذا اشتهر ابن سينا؟", o:["الطب","الملاحة البحرية","الخط العربي","العمارة"], a:0,
+  why:"من أشهر كتبه «القانون في الطب»."},
+ {c:"gen", l:2, q:"في أي بلد بدأت صناعة الورق؟", o:["مصر","الصين","اليونان","الهند"], a:1,
+  why:"ثم انتقلت إلى العالم الإسلامي ومنه إلى أوروبا."},
+ {c:"gen", l:3, q:"إلى أي عالم مسلم يُنسب علم «الجبر»؟", o:["الخوارزمي","ابن خلدون","الإدريسي","ابن بطوطة"], a:0,
+  why:"ومن اسمه جاءت كلمة «الخوارزمية»."},
+ {c:"gen", l:3, q:"من العالم المسلم الذي اشتهر بأبحاثه في الضوء والبصريات؟", o:["ابن الهيثم","الرازي","البيروني","الفارابي"], a:0,
+  why:"من أشهر كتبه «كتاب المناظر»."},
+ {c:"gen", l:3, q:"من الرحالة العربي الذي جاب العالم في القرن الرابع عشر الميلادي وزار ظفار؟", o:["ابن بطوطة","ماركو بولو","ابن جبير","كولومبوس"], a:0,
+  why:"دوّن رحلاته في كتاب «تحفة النظار»."},
+
+ /* ---- رياضة ---- */
+ {c:"sport", l:1, q:"كم لاعبًا لكل فريق داخل ملعب كرة القدم؟", o:["9","10","11","12"], a:2,
+  why:"أحد عشر لاعبًا، منهم حارس المرمى."},
+ {c:"sport", l:1, q:"كم لاعبًا لكل فريق داخل ملعب كرة السلة؟", o:["5","6","7","11"], a:0,
+  why:"خمسة لاعبين، وبقية الفريق على مقاعد البدلاء."},
+ {c:"sport", l:1, q:"في أي لعبة تُقال عبارة «كش ملك»؟", o:["الشطرنج","التنس","الغولف","الملاكمة"], a:0,
+  why:"تُقال حين يصبح الملك مهدَّدًا."},
+ {c:"sport", l:2, q:"كم حلقة في شعار الألعاب الأولمبية؟", o:["4","5","6","7"], a:1,
+  why:"خمس حلقات متشابكة."},
+ {c:"sport", l:2, q:"من فاز بكأس العالم لكرة القدم 2022؟", o:["فرنسا","الأرجنتين","البرازيل","المغرب"], a:1,
+  why:"أُقيمت البطولة في قطر، وفازت الأرجنتين على فرنسا في النهائي."},
+ {c:"sport", l:3, q:"كم تبلغ مسافة سباق الماراثون تقريبًا؟", o:["10 كم","21 كم","42 كم","50 كم"], a:2,
+  why:"المسافة الرسمية 42.195 كيلومترًا."},
+ {c:"sport", l:3, q:"كم شوطًا تبلغ مباراة كرة الطائرة الرسمية بحدٍّ أقصى؟", o:["3","4","5","7"], a:2,
+  why:"يفوز الفريق الذي يكسب ثلاثة أشواط أولًا، فأقصى عدد خمسة."}
+];
+
+/* خلط ثابت لترتيب الخيارات: يتغير موضع الإجابة الصحيحة بين الأسئلة،
+   ويبقى الترتيب واحدًا على كل الأجهزة لأن الخلط مبني على رقم السؤال */
+(function mixOptions(){
+  BANK.forEach(function(q, i){
+    let s = ((i + 1) * 2654435761) >>> 0;
+    const rnd = function(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    const idx = [0, 1, 2, 3];
+    for(let k = 3; k > 0; k--){ const j = Math.floor(rnd() * (k + 1)); const t = idx[k]; idx[k] = idx[j]; idx[j] = t; }
+    const right = q.o[q.a];
+    q.o = idx.map(function(j){ return q.o[j]; });
+    q.a = q.o.indexOf(right);
+  });
+})();
+
+const AVATARS = ["★","♥","♦","♣","♠","☾","✿","♫","✈","☂","♛","☀"]
+  .map(function(s){ return s + "︎"; });
+const TEAMS = [
+  {k:"", n:"بدون فريق", c:""},
+  {k:"r", n:"الفريق الأحمر", c:"#E1573A"},
+  {k:"b", n:"الفريق الأزرق", c:"#2E64B8"},
+  {k:"g", n:"الفريق الأخضر", c:"#178A86"},
+  {k:"y", n:"الفريق الذهبي", c:"#C9962A"}
+];
+const PARTY_COLORS = ["#E1573A","#2E64B8","#178A86","#7B3FA0"];
+const SIGNS = ["◆","▲","●","■"];
+const OPT_COLORS = ["#E1573A","#2E64B8","#178A86","#7B3FA0"];
+
+/* ============================================================
+   إعدادات الاتصال — يمكن تعبئتها هنا أو من شاشة الإعدادات
+   ============================================================ */
+const DEFAULTS = {
+  backend: "local",
+  firebaseUrl: "",          //  <<<  الصق رابط قاعدة Firebase هنا
+  gasUrl: ""                //  <<<  أو رابط تطبيق Apps Script هنا
+};
+if(DEFAULTS.firebaseUrl){ DEFAULTS.backend = "firebase"; }
+else if(DEFAULTS.gasUrl){ DEFAULTS.backend = "gas"; }
+
+let CFG = Object.assign({}, DEFAULTS);
+try{
+  const saved = JSON.parse(localStorage.getItem("famCfg") || "null");
+  if(saved && saved.manual) CFG = Object.assign(CFG, saved);
+}catch(e){}
+function saveCfg(){ try{ CFG.manual = true; localStorage.setItem("famCfg", JSON.stringify(CFG)); }catch(e){} }
+
+/* ============================================================
+   أدوات عامة
+   ============================================================ */
+const $ = function(id){ return document.getElementById(id); };
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+function shuffle(a){
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("on"); });
+  $(id).classList.add("on");
+  $("wrap").classList.toggle("stage", id === "sHost" || id === "sParty");
+  window.scrollTo(0, 0);
+}
+function sub(which){
+  ["hostLobby","hostQ","hostRev","hostEnd","pWait","pQ","pRev","pEnd"].forEach(function(k){ $(k).hidden = true; });
+  if(which) $(which).hidden = false;
+}
+const MARK = '<svg class="mark" viewBox="0 0 96 96" aria-hidden="true">' +
+  '<circle cx="48" cy="48" r="45" fill="#14305E" stroke="#E8B53A" stroke-width="3"/>' +
+  '<path d="M22 50 L48 27 L74 50" fill="none" stroke="#E8B53A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path d="M29 45 V73 H67 V45" fill="none" stroke="#E8B53A" stroke-width="4" stroke-linejoin="round"/>' +
+  '<text x="48" y="68" text-anchor="middle" font-size="25" font-weight="800" fill="#fff" font-family="Tajawal,Cairo,sans-serif">؟</text></svg>';
+document.querySelectorAll("[data-mark]").forEach(function(slot){
+  slot.outerHTML = slot.getAttribute("data-mark") === "sm" ? MARK.replace('class="mark"', 'class="mark sm"') : MARK;
+});
+
+/* ---------- اختيار الأسئلة ---------- */
+function buildPicker(boxId, id){
+  $(boxId).innerHTML =
+    '<div class="field"><label for="'+id+'Lv">مستوى الأسئلة</label><select id="'+id+'Lv">' +
+      '<option value="mix" selected>مختلط — يتدرّج من السهل إلى الصعب</option>' +
+      '<option value="1">سهل — للصغار</option>' +
+      '<option value="12">سهل ومتوسط</option>' +
+      '<option value="2">متوسط</option>' +
+      '<option value="3">صعب — للكبار</option></select></div>' +
+    '<div class="field"><span class="lab">المجالات</span><div class="cats" id="'+id+'Cats"></div></div>' +
+    '<div class="row2">' +
+      '<div class="field"><label for="'+id+'N">عدد الأسئلة</label><select id="'+id+'N">' +
+        '<option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="30">30</option></select></div>' +
+      '<div class="field"><label for="'+id+'T">زمن السؤال</label><select id="'+id+'T">' +
+        '<option value="15">15 ثانية</option><option value="20" selected>20 ثانية</option><option value="30">30 ثانية</option></select></div>' +
+    '</div>' +
+    '<label class="tick"><input type="checkbox" id="'+id+'G" checked> السؤال الأخير ذهبي بنقاط مضاعفة</label>' +
+    '<p class="hint" id="'+id+'Info"></p>';
+  const cats = $(id + "Cats");
+  Object.keys(CATS).forEach(function(k){
+    const b = el("button", "chipbtn", CATS[k]);
+    b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", "true");
+    b.addEventListener("click", function(){
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      pickerInfo(id);
+    });
+    cats.appendChild(b);
+  });
+  [id + "Lv", id + "N"].forEach(function(x){ $(x).addEventListener("change", function(){ pickerInfo(id); }); });
+  pickerInfo(id);
+}
+function readPicker(id){
+  const cats = [];
+  document.querySelectorAll("#" + id + "Cats .chipbtn").forEach(function(b){
+    if(b.getAttribute("aria-pressed") === "true") cats.push(b.dataset.k);
+  });
+  return { lv:$(id + "Lv").value, cats:cats, n:parseInt($(id + "N").value, 10),
+           tm:parseInt($(id + "T").value, 10), gold:$(id + "G").checked };
+}
+function levelOk(lv, l){
+  if(lv === "mix") return true;
+  if(lv === "12") return l <= 2;
+  return String(l) === lv;
+}
+function poolFor(cfg){
+  const out = [];
+  BANK.forEach(function(q, i){ if(cfg.cats.indexOf(q.c) >= 0 && levelOk(cfg.lv, q.l)) out.push(i); });
+  return out;
+}
+function pickerInfo(id){
+  const cfg = readPicker(id), p = poolFor(cfg).length;
+  $(id + "Info").textContent = p === 0 ? "لا توجد أسئلة بهذه الاختيارات. فعّل مجالًا آخر أو غيّر المستوى."
+    : (p < cfg.n ? "المتاح " + p + " سؤالًا فقط، وستُطرح كلها." : "المتاح " + p + " سؤالًا، يُختار منها " + cfg.n + " عشوائيًا في كل جولة.");
+  return p;
+}
+function pickQuestions(cfg){
+  const ids = shuffle(poolFor(cfg)).slice(0, cfg.n);
+  if(cfg.lv === "mix" || cfg.lv === "12") ids.sort(function(a, b){ return BANK[a].l - BANK[b].l; });
+  return ids;
+}
+function isGold(qi, total, gold){ return !!gold && total > 1 && qi === total - 1; }
+function setBand(node, q, gold){
+  node.textContent = gold ? ("السؤال الذهبي — " + CATS[q.c] + " — نقاط مضاعفة") : (CATS[q.c] + " — " + LVL[q.l]);
+  node.classList.toggle("goldq", !!gold);
+}
+function gainFor(left, total, gold){ return (500 + Math.round(500 * (Math.max(left, 0) / total))) * (gold ? 2 : 1); }
+
+/* ---------- الخيارات والمؤقت ---------- */
+function paintOptions(box, q, onPick){
+  box.classList.remove("locked");
+  box.innerHTML = "";
+  q.o.forEach(function(txt, i){
+    const b = el("button", "opt o" + i);
+    b.type = "button";
+    b.appendChild(el("span", "sign", SIGNS[i]));
+    b.appendChild(el("span", null, txt));
+    if(onPick) b.addEventListener("click", function(){ onPick(i); });
+    else b.tabIndex = -1;
+    box.appendChild(b);
+  });
+}
+function runClock(ring, total, onEnd){
+  let left = total;
+  const num = ring.querySelector("b");
+  const paint = function(){
+    num.textContent = Math.max(left, 0);
+    ring.style.setProperty("--p", Math.max(0, (left / total) * 100));
+    ring.classList.toggle("low", left <= 5);
+  };
+  paint();
+  const h = setInterval(function(){
+    left--; paint();
+    if(left <= 0){ clearInterval(h); if(onEnd) onEnd(); }
+  }, 1000);
+  return { stop:function(){ clearInterval(h); }, left:function(){ return Math.max(left, 0); } };
+}
+
+/* ---------- الترتيب والمنصة ---------- */
+function teamOf(k){ for(let i = 0; i < TEAMS.length; i++){ if(TEAMS[i].k === (k || "")) return TEAMS[i]; } return TEAMS[0]; }
+function tally(room){
+  const ps = (room && room.players) || {}, ans = (room && room.ans) || {};
+  const byId = {};
+  const list = Object.keys(ps).map(function(id){
+    const p = { id:id, n:ps[id].n, av:ps[id].av || AVATARS[0], tm:ps[id].tm || "", s:0, ok:0 };
+    byId[id] = p; return p;
+  });
+  Object.keys(ans).forEach(function(qk){
+    const row = ans[qk] || {};
+    Object.keys(row).forEach(function(id){
+      const p = byId[id]; if(!p || !row[id]) return;
+      const g = row[id].g || 0;
+      p.s += g; if(g > 0) p.ok++;
+    });
+  });
+  list.sort(function(a, b){ return b.s - a.s; });
+  return list;
+}
+function nameCell(td, p){
+  const t = teamOf(p.tm);
+  if(t.c){ const d = el("span", "tdot"); d.style.background = t.c; d.title = t.n; td.appendChild(d); }
+  td.appendChild(document.createTextNode(p.av + " " + p.n));
+}
+function fillBoard(tableId, list, limit){
+  const tb = document.querySelector("#" + tableId + " tbody");
+  tb.innerHTML = "";
+  list.slice(0, limit || list.length).forEach(function(p, i){
+    const tr = el("tr");
+    tr.appendChild(el("td", "rank", i + 1));
+    const td = el("td"); nameCell(td, p); tr.appendChild(td);
+    tr.appendChild(el("td", null, p.ok));
+    tr.appendChild(el("td", "n", p.s));
+    tb.appendChild(tr);
+  });
+}
+function renderPodium(box, items, unit){
+  box.innerHTML = "";
+  [1, 0, 2].forEach(function(rank){
+    const p = items[rank];
+    const d = el("div", "pod" + (rank === 0 ? " p1" : (rank === 1 ? " p2" : "")));
+    if(!p){ d.style.visibility = "hidden"; box.appendChild(d); return; }
+    d.appendChild(el("div", "pl", rank + 1));
+    if(p.av) d.appendChild(el("div", "av2", p.av));
+    const nm = el("div", "nm", p.n);
+    if(p.c) nm.style.color = p.c === "#C9962A" ? "#F2CC6B" : "#fff";
+    d.appendChild(nm);
+    d.appendChild(el("div", "sc", p.s + " " + unit));
+    box.appendChild(d);
+  });
+}
+
+/* ============================================================
+   مُحوّل المخزن — واجهة واحدة لثلاثة مخازن
+   الكتابة جزئية (مسار بعينه) حتى لا تمحو إجابةٌ إجابةً أخرى وصلت في اللحظة نفسها
+   ============================================================ */
+const RK = function(pin){ return "fam_" + pin; };
+function setDeep(o, path, v){
+  for(let i = 0; i < path.length - 1; i++){
+    const k = path[i];
+    if(typeof o[k] !== "object" || o[k] === null) o[k] = {};
+    o = o[k];
+  }
+  o[path[path.length - 1]] = v;
+}
+let bc = null;
+try{ bc = new BroadcastChannel("famQuiz"); }catch(e){ bc = null; }
+
+const Net = {
+  get base(){ return CFG.backend === "firebase" ? String(CFG.firebaseUrl || "").trim().replace(/\/+$/, "") : String(CFG.gasUrl || "").trim(); },
+  roomUrl(pin, path){ return this.base + "/rooms/" + RK(pin) + (path && path.length ? "/" + path.join("/") : "") + ".json"; },
+  localSave(pin, room){
+    localStorage.setItem("famRoom_" + pin, JSON.stringify(room));
+    try{ if(bc) bc.postMessage({pin:pin}); }catch(e){}
+  },
+  async post(body){
+    const r = await fetch(this.base, {method:"POST", body:JSON.stringify(body)});
+    if(!r.ok) throw new Error("gas");
+    return await r.json();
+  },
+  async read(pin){
+    if(CFG.backend === "local"){
+      try{ return JSON.parse(localStorage.getItem("famRoom_" + pin) || "null"); }catch(e){ return null; }
+    }
+    if(CFG.backend === "firebase"){
+      const r = await fetch(this.roomUrl(pin), {cache:"no-store"});
+      if(!r.ok) throw new Error("fb-read");
+      return await r.json();
+    }
+    const r = await fetch(this.base + "?pin=" + encodeURIComponent(RK(pin)), {cache:"no-store"});
+    if(!r.ok) throw new Error("gas-read");
+    return await r.json();
+  },
+  async put(pin, room){
+    if(CFG.backend === "local"){ this.localSave(pin, room); return; }
+    if(CFG.backend === "firebase"){
+      const r = await fetch(this.roomUrl(pin), {method:"PUT", body:JSON.stringify(room)});
+      if(!r.ok) throw new Error("fb-write");
+      return;
+    }
+    await this.post({action:"put", pin:RK(pin), room:room});
+  },
+  /* دمج حقول في المستوى الأعلى للغرفة */
+  async merge(pin, obj){
+    if(CFG.backend === "local"){
+      const cur = (await this.read(pin)) || {};
+      Object.assign(cur, obj); this.localSave(pin, cur); return;
+    }
+    if(CFG.backend === "firebase"){
+      const r = await fetch(this.roomUrl(pin), {method:"PATCH", body:JSON.stringify(obj)});
+      if(!r.ok) throw new Error("fb-merge");
+      return;
+    }
+    await this.post({action:"merge", pin:RK(pin), obj:obj});
+  },
+  /* كتابة قيمة في مسار واحد داخل الغرفة */
+  async setAt(pin, path, value){
+    if(CFG.backend === "local"){
+      const cur = await this.read(pin);
+      if(!cur) throw new Error("no-room");
+      setDeep(cur, path, value); this.localSave(pin, cur); return;
+    }
+    if(CFG.backend === "firebase"){
+      const r = await fetch(this.roomUrl(pin, path), {method:"PUT", body:JSON.stringify(value)});
+      if(!r.ok) throw new Error("fb-set");
+      return;
+    }
+    await this.post({action:"set", pin:RK(pin), path:path, value:value});
+  },
+  async ping(){
+    if(CFG.backend === "local") return true;
+    if(!this.base) throw new Error("no-url");
+    if(CFG.backend === "firebase"){
+      const r = await fetch(this.base + "/rooms/_ping.json", {method:"PUT", body:JSON.stringify(Date.now())});
+      if(!r.ok) throw new Error("fb");
+      return true;
+    }
+    const r = await fetch(this.base + "?pin=_ping", {cache:"no-store"});
+    if(!r.ok) throw new Error("gas");
+    await r.text();
+    return true;
+  }
+};
+
+/* ---------- حلقة المزامنة ---------- */
+let syncTimer = null, sse = null, onRoom = null;
+function startSync(pin, cb){
+  stopSync();
+  onRoom = cb;
+  const interval = CFG.backend === "gas" ? 2200 : (CFG.backend === "firebase" ? 1100 : 450);
+  const pull = async function(){
+    try{ const r = await Net.read(pin); if(r && onRoom) onRoom(r); }catch(e){}
+  };
+  pull();
+  syncTimer = setInterval(pull, interval);
+  if(CFG.backend === "firebase"){
+    try{
+      sse = new EventSource(Net.roomUrl(pin));
+      sse.addEventListener("put", pull);
+      sse.addEventListener("patch", pull);
+      sse.onerror = function(){ try{ sse.close(); }catch(e){} sse = null; };
+    }catch(e){ sse = null; }
+  }
+  if(bc) bc.onmessage = function(ev){ if(ev.data && ev.data.pin === pin) pull(); };
+}
+function stopSync(){
+  clearInterval(syncTimer); syncTimer = null;
+  if(sse){ try{ sse.close(); }catch(e){} sse = null; }
+  if(bc) bc.onmessage = null;
+  onRoom = null;
+}
+
+/* ============================================================
+   المضيف (المسابقة الجماعية)
+   ============================================================ */
+let host = { pin:null, room:null, clock:null, revealed:false, qs:[], tm:20, gold:true, qi:-1, autoT:null };
+
+$("mHost").addEventListener("click", async function(){
+  const pin = String(Math.floor(1000 + Math.random() * 9000));
+  const room = { st:"lobby", qi:-1, players:{}, ts:Date.now() };
+  try{ await Net.put(pin, room); }
+  catch(e){ alert("تعذّر إنشاء الغرفة. راجع إعدادات الاتصال."); return; }
+  host = { pin:pin, room:room, clock:null, revealed:false, qs:[], tm:20, gold:true, qi:-1, autoT:null };
+  $("pinVal").textContent = pin;
+  $("joinUrl").textContent = location.href.split("#")[0] + "#" + pin;
+  $("hMsg").textContent = "";
+  $("chips").innerHTML = ""; $("joinCount").textContent = "0"; $("startQuiz").disabled = true;
+  show("sHost"); sub("hostLobby");
+  pickerInfo("h");
+  startSync(pin, hostOnRoom);
+});
+
+function answeredCount(room, qi){
+  const row = room && room.ans && room.ans["q" + qi];
+  return row ? Object.keys(row).length : 0;
+}
+
+function hostOnRoom(room){
+  host.room = room;
+  const list = tally(room);
+  if(!$("hostLobby").hidden){
+    $("joinCount").textContent = list.length;
+    $("startQuiz").disabled = list.length === 0;
+    const chips = $("chips"); chips.innerHTML = "";
+    list.forEach(function(p){ const c = el("span", "chip"); nameCell(c, p); chips.appendChild(c); });
+  }
+  if(!$("hostQ").hidden && !host.revealed){
+    const n = answeredCount(room, host.qi);
+    $("hAns").textContent = n; $("hOf").textContent = list.length;
+    if(list.length > 0 && n >= list.length && !host.autoT){
+      host.autoT = setTimeout(function(){ host.autoT = null; hostReveal(); }, 900);
+    }
+  }
+  if(!$("hostRev").hidden) renderReveal(room);
+}
+
+$("startQuiz").addEventListener("click", async function(){
+  const cfg = readPicker("h");
+  const qs = pickQuestions(cfg);
+  if(!qs.length){ $("hMsg").textContent = "لا توجد أسئلة بهذه الاختيارات."; return; }
+  host.qs = qs; host.tm = cfg.tm; host.gold = cfg.gold;
+  try{ await Net.merge(host.pin, {qs:qs, tm:cfg.tm, gold:cfg.gold}); }
+  catch(e){ $("hMsg").textContent = "تعذّر بدء المسابقة. تحقق من الاتصال."; return; }
+  hostAsk(0);
+});
+
+async function hostAsk(qi){
+  clearTimeout(host.autoT); host.autoT = null;
+  try{ await Net.merge(host.pin, {st:"q", qi:qi, t0:Date.now()}); }
+  catch(e){ alert("تعذّر إرسال السؤال. تحقق من الاتصال ثم حاول مرة أخرى."); return; }
+  host.revealed = false; host.qi = qi;
+  const q = BANK[host.qs[qi]], g = isGold(qi, host.qs.length, host.gold);
+  sub("hostQ");
+  $("hCount").textContent = "السؤال " + (qi + 1) + " من " + host.qs.length;
+  setBand($("hBand"), q, g);
+  $("hText").textContent = q.q;
+  $("hAns").textContent = "0";
+  $("hOf").textContent = tally(host.room).length;
+  paintOptions($("hOpts"), q, null);
+  if(host.clock) host.clock.stop();
+  /* مهلة قصيرة بعد انتهاء الوقت حتى تصل إجابات اللحظة الأخيرة */
+  host.clock = runClock($("hRing"), host.tm, function(){ setTimeout(hostReveal, 1200); });
+}
+
+$("hReveal").addEventListener("click", function(){ hostReveal(); });
+
+async function hostReveal(){
+  if(host.revealed) return;
+  host.revealed = true;
+  clearTimeout(host.autoT); host.autoT = null;
+  if(host.clock) host.clock.stop();
+  try{ await Net.merge(host.pin, {st:"reveal"}); }catch(e){}
+  sub("hostRev");
+  renderReveal(host.room);
+}
+
+function renderReveal(room){
+  const qi = host.qi, q = BANK[host.qs[qi]];
+  setBand($("rBand"), q, isGold(qi, host.qs.length, host.gold));
+  $("rRight").textContent = "الإجابة الصحيحة: " + q.o[q.a];
+  $("rWhy").textContent = q.why;
+  const row = (room.ans && room.ans["q" + qi]) || {};
+  const counts = [0, 0, 0, 0];
+  Object.keys(row).forEach(function(k){ const a = row[k] && row[k].a; if(a >= 0 && a < 4) counts[a]++; });
+  const max = Math.max(1, counts[0], counts[1], counts[2], counts[3]);
+  const d = $("dist"); d.innerHTML = "";
+  counts.forEach(function(c, i){
+    const r = el("div", "d" + (i === q.a ? " right" : ""));
+    r.appendChild(el("span", null, SIGNS[i]));
+    const bar = el("div", "bar"); bar.style.background = OPT_COLORS[i]; bar.style.width = Math.round((c / max) * 62) + "%";
+    r.appendChild(bar);
+    r.appendChild(el("b", null, c));
+    if(i === q.a) r.appendChild(el("span", "isok", "الإجابة الصحيحة"));
+    d.appendChild(r);
+  });
+  fillBoard("liveBoard", tally(room), 5);
+  $("hNext").textContent = (qi === host.qs.length - 1) ? "اعرض النتائج النهائية" : "السؤال التالي";
+}
+
+$("hNext").addEventListener("click", function(){
+  if(host.qi + 1 >= host.qs.length) hostFinish(); else hostAsk(host.qi + 1);
+});
+
+async function hostFinish(){
+  try{ await Net.merge(host.pin, {st:"end"}); }catch(e){}
+  try{ const r = await Net.read(host.pin); if(r) host.room = r; }catch(e){}
+  stopSync();
+  sub("hostEnd");
+  const list = tally(host.room);
+  renderPodium($("podium"), list, "نقطة");
+  fillBoard("finalBoard", list);
+  /* ترتيب الفرق بمتوسط نقاط الأفراد */
+  const groups = {};
+  list.forEach(function(p){
+    if(!p.tm) return;
+    groups[p.tm] = groups[p.tm] || {k:p.tm, m:0, s:0};
+    groups[p.tm].m++; groups[p.tm].s += p.s;
+  });
+  const teams = Object.keys(groups).map(function(k){ const g = groups[k]; g.avg = Math.round(g.s / g.m); return g; })
+    .sort(function(a, b){ return b.avg - a.avg; });
+  $("teamWrap").hidden = teams.length < 2;
+  const tb = document.querySelector("#teamBoard tbody"); tb.innerHTML = "";
+  teams.forEach(function(g, i){
+    const t = teamOf(g.k), tr = el("tr");
+    tr.appendChild(el("td", "rank", i + 1));
+    const td = el("td"); const dot = el("span", "tdot"); dot.style.background = t.c; td.appendChild(dot);
+    td.appendChild(document.createTextNode(t.n)); tr.appendChild(td);
+    tr.appendChild(el("td", null, g.m));
+    tr.appendChild(el("td", "n", g.avg));
+    tb.appendChild(tr);
+  });
+}
+
+$("hostQuit").addEventListener("click", function(){
+  if(!confirm("ستُغلق الغرفة ويخرج منها الجميع. هل تريد المتابعة؟")) return;
+  stopSync(); if(host.clock) host.clock.stop();
+  if(CFG.backend === "local"){ try{ localStorage.removeItem("famRoom_" + host.pin); }catch(e){} }
+  show("sHome");
+});
+$("hHome").addEventListener("click", function(){ stopSync(); show("sHome"); });
+
+/* ============================================================
+   المشارك
+   ============================================================ */
+let me = {};
+function resetMe(){
+  me = { pin:null, id:null, name:"", av:AVATARS[0], tm:"", qs:[], tmS:20, gold:true,
+         qi:-1, answered:false, last:null, clock:null, revQi:-1, ended:false, missed:[] };
+}
+resetMe();
+let pickedAv = AVATARS[0];
+
+(function buildJoinChoices(){
+  const box = $("jAvs");
+  AVATARS.forEach(function(a, i){
+    const b = el("button", "av", a);
+    b.type = "button"; b.setAttribute("aria-label", "الرمز " + (i + 1));
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", function(){
+      box.querySelectorAll(".av").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true"); pickedAv = a;
+    });
+    box.appendChild(b);
+  });
+  TEAMS.forEach(function(t){ const o = el("option", null, t.n); o.value = t.k; $("jt").appendChild(o); });
+})();
+
+$("mJoin").addEventListener("click", function(){ $("joinMsg").textContent = ""; show("sJoin"); });
+$("joinBack").addEventListener("click", function(){ show("sHome"); });
+
+$("doJoin").addEventListener("click", async function(){
+  const pin = $("jp").value.trim(), n = $("jn").value.trim(), tm = $("jt").value;
+  const msg = $("joinMsg");
+  if(!/^\d{4}$/.test(pin)){ msg.textContent = "رمز الغرفة أربعة أرقام."; return; }
+  if(n.length < 2){ msg.textContent = "اكتب اسمك."; return; }
+  msg.textContent = "جارٍ الانضمام...";
+  let room;
+  try{ room = await Net.read(pin); }catch(e){ msg.textContent = "تعذّر الاتصال. راجع إعدادات الاتصال."; return; }
+  if(!room){ msg.textContent = "لا توجد غرفة بهذا الرمز."; return; }
+  if(room.st === "end"){ msg.textContent = "انتهت هذه المسابقة."; return; }
+  resetMe();
+  me.pin = pin; me.name = n; me.av = pickedAv; me.tm = tm;
+  me.id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 999);
+  try{ await Net.setAt(pin, ["players", me.id], {n:n, av:me.av, tm:tm}); }
+  catch(e){ msg.textContent = "تعذّر الانضمام. حاول مرة أخرى."; return; }
+  msg.textContent = "";
+  $("pHello").textContent = me.av + "  أهلًا " + n;
+  show("sPlay"); sub("pWait");
+  startSync(pin, playerOnRoom);
+});
+
+function playerOnRoom(room){
+  if(room.qs) me.qs = room.qs;
+  if(room.tm) me.tmS = room.tm;
+  me.gold = room.gold !== false;
+  if(room.st === "lobby"){ if($("pWait").hidden) sub("pWait"); return; }
+  if(room.st === "q"){ if(room.qi !== me.qi) playerAsk(room.qi); return; }
+  if(room.st === "reveal"){
+    if(me.revQi !== room.qi){
+      if(room.qi !== me.qi){ me.qi = room.qi; me.answered = true; }
+      playerReveal(room);
+    } else updateRank(room);
+    return;
+  }
+  if(room.st === "end" && !me.ended) playerEnd(room);
+}
+
+function playerAsk(qi){
+  const q = BANK[me.qs[qi]];
+  if(!q) return;
+  me.qi = qi; me.answered = false;
+  sub("pQ");
+  $("pSent").hidden = true;
+  $("pCount").textContent = "السؤال " + (qi + 1) + " من " + me.qs.length;
+  setBand($("pBand"), q, isGold(qi, me.qs.length, me.gold));
+  $("pText").textContent = q.q;
+  paintOptions($("pOpts"), q, playerAnswer);
+  if(me.clock) me.clock.stop();
+  me.clock = runClock($("pRing"), me.tmS, function(){ if(!me.answered) playerAnswer(-1); });
+}
+
+async function playerAnswer(i){
+  if(me.answered) return;
+  me.answered = true;
+  const qi = me.qi, q = BANK[me.qs[qi]];
+  const left = me.clock ? me.clock.left() : 0;
+  if(me.clock) me.clock.stop();
+  const right = (i === q.a);
+  const gain = right ? gainFor(left, me.tmS, isGold(qi, me.qs.length, me.gold)) : 0;
+  if(!right) me.missed.push(q.c);
+  me.last = {qi:qi, a:i, g:gain};
+  const box = $("pOpts");
+  box.classList.add("locked");
+  if(i >= 0) box.children[i].classList.add("chosen");
+  $("pSent").textContent = i < 0 ? "انتهى الوقت." : "وصلت إجابتك. انتظر بقية العائلة.";
+  $("pSent").hidden = false;
+  try{ await Net.setAt(me.pin, ["ans", "q" + qi, me.id], {a:i, g:gain}); }
+  catch(e){ $("pSent").textContent = "تعذّر إرسال الإجابة. تحقق من الاتصال."; }
+}
+
+function playerReveal(room){
+  me.revQi = room.qi;
+  if(me.clock) me.clock.stop();
+  const q = BANK[me.qs[room.qi]];
+  if(!q) return;
+  const mine = (me.last && me.last.qi === room.qi) ? me.last : null;
+  if(!mine){ me.answered = true; me.missed.push(q.c); }
+  const right = !!mine && mine.a === q.a;
+  sub("pRev");
+  const v = $("pVerdict");
+  v.textContent = right ? ("إجابة صحيحة  +" + mine.g) : (mine && mine.a >= 0 ? "إجابة غير صحيحة" : "لم تُسجَّل إجابة");
+  v.className = "bigmsg " + (right ? "isok" : "isno");
+  $("pRight").textContent = "الإجابة الصحيحة: " + q.o[q.a];
+  $("pWhy").textContent = q.why;
+  updateRank(room);
+}
+function updateRank(room){
+  const list = tally(room);
+  const r = list.findIndex(function(p){ return p.id === me.id; });
+  const mineP = list[r] || {s:0};
+  $("pRank").innerHTML = "ترتيبك <b>" + (r + 1) + "</b> من " + list.length + " — نقاطك " + (mineP.s || 0);
+}
+
+function reviewHtml(missed){
+  const seen = {}, names = [];
+  missed.forEach(function(c){ if(CATS[c] && !seen[c]){ seen[c] = 1; names.push(CATS[c]); } });
+  if(names.length === 0) return "<h3>أحسنت</h3><ul><li>لم تُخطئ في أي سؤال.</li></ul>";
+  return "<h3>مجالات تستحق مزيدًا من القراءة</h3><ul>" + names.map(function(n){ return "<li>" + n + "</li>"; }).join("") + "</ul>";
+}
+
+function playerEnd(room){
+  me.ended = true;
+  if(me.clock) me.clock.stop();
+  sub("pEnd");
+  const list = tally(room);
+  const r = list.findIndex(function(p){ return p.id === me.id; });
+  const mineP = list[r] || {s:0, ok:0};
+  $("pFinal").textContent = mineP.s || 0;
+  $("pFinalLbl").textContent = "نقطة — ترتيبك " + (r + 1) + " من " + list.length + " — إجابات صحيحة: " + (mineP.ok || 0) + " من " + me.qs.length;
+  $("pRev2").innerHTML = reviewHtml(me.missed);
+  stopSync();
+}
+$("pHome").addEventListener("click", function(){ stopSync(); if(me.clock) me.clock.stop(); resetMe(); show("sHome"); });
+
+/* ============================================================
+   اللعب الفردي
+   ============================================================ */
+let solo = null;
+
+$("mSolo").addEventListener("click", function(){ $("sMsg").textContent = ""; pickerInfo("s"); show("sSoloStart"); });
+$("soloBack").addEventListener("click", function(){ show("sHome"); });
+$("sn").addEventListener("input", function(){ $("soloGo").disabled = this.value.trim().length < 2; });
+
+function soloStart(name, cfg){
+  const qs = pickQuestions(cfg);
+  if(!qs.length){ $("sMsg").textContent = "لا توجد أسئلة بهذه الاختيارات."; show("sSoloStart"); return; }
+  solo = { name:name, cfg:cfg, qs:qs, idx:0, score:0, ok:0, missed:[], clock:null, locked:false };
+  show("sSolo"); soloRender();
+}
+$("soloGo").addEventListener("click", function(){ soloStart($("sn").value.trim(), readPicker("s")); });
+
+function soloRender(){
+  const q = BANK[solo.qs[solo.idx]], g = isGold(solo.idx, solo.qs.length, solo.cfg.gold);
+  solo.locked = false;
+  $("sFb").hidden = true;
+  $("sWho").textContent = solo.name + " — " + solo.score;
+  $("sCount").textContent = "السؤال " + (solo.idx + 1) + " من " + solo.qs.length;
+  setBand($("sBand"), q, g);
+  $("sText").textContent = q.q;
+  paintOptions($("sOpts"), q, soloAnswer);
+  if(solo.clock) solo.clock.stop();
+  solo.clock = runClock($("sRing"), solo.cfg.tm, function(){ soloAnswer(-1); });
+}
+function soloAnswer(i){
+  if(solo.locked) return;
+  solo.locked = true;
+  const q = BANK[solo.qs[solo.idx]], g = isGold(solo.idx, solo.qs.length, solo.cfg.gold);
+  const left = solo.clock ? solo.clock.left() : 0;
+  if(solo.clock) solo.clock.stop();
+  const right = (i === q.a);
+  const box = $("sOpts");
+  box.classList.add("locked");
+  box.children[q.a].classList.add("right");
+  if(i >= 0) box.children[i].classList.add("chosen");
+  let gain = 0;
+  if(right){ gain = gainFor(left, solo.cfg.tm, g); solo.score += gain; solo.ok++; } else { solo.missed.push(q.c); }
+  const v = $("sVerdict");
+  v.innerHTML = "";
+  v.appendChild(el("span", "gain", right ? ("+" + gain) : ""));
+  v.appendChild(document.createTextNode(right ? "إجابة صحيحة" : (i < 0 ? "انتهى الوقت — الإجابة: " + q.o[q.a] : "إجابة غير صحيحة — الإجابة: " + q.o[q.a])));
+  v.className = "verdict " + (right ? "isok" : "isno");
+  $("sWhy").textContent = q.why;
+  $("sWho").textContent = solo.name + " — " + solo.score;
+  $("sNext").textContent = (solo.idx === solo.qs.length - 1) ? "اعرض نتيجتي" : "السؤال التالي";
+  $("sFb").hidden = false;
+  $("sNext").focus();
+}
+$("sNext").addEventListener("click", function(){
+  if(solo.idx === solo.qs.length - 1) soloFinish(); else { solo.idx++; soloRender(); }
+});
+$("sQuit").addEventListener("click", function(){
+  if(!confirm("هل تريد إنهاء الجولة؟")) return;
+  if(solo && solo.clock) solo.clock.stop();
+  show("sHome");
+});
+function soloFinish(){
+  const key = "famBest_" + solo.name.replace(/\s+/g, " ");
+  let best = 0;
+  try{ best = parseInt(localStorage.getItem(key) || "0", 10) || 0; }catch(e){}
+  const isNew = solo.score > best;
+  if(isNew){ try{ localStorage.setItem(key, String(solo.score)); }catch(e){} }
+  $("whoLine").textContent = solo.name;
+  $("finalScore").textContent = solo.score;
+  $("finalLbl").textContent = "نقطة — إجابات صحيحة: " + solo.ok + " من " + solo.qs.length + " — " +
+    (isNew ? (best > 0 ? "رقم قياسي جديد لك!" : "أول نتيجة تُسجَّل لك على هذا الجهاز") : ("أفضل نتيجة لك: " + best));
+  $("rev").innerHTML = reviewHtml(solo.missed);
+  show("sSoloDone");
+}
+$("soloAgain").addEventListener("click", function(){ soloStart(solo.name, solo.cfg); });
+$("soloHome").addEventListener("click", function(){ show("sHome"); });
+
+/* ============================================================
+   جهاز واحد — فرق تتناوب
+   ============================================================ */
+let party = null;
+const DEFAULT_TEAMS = ["الفريق الأول","الفريق الثاني","الفريق الثالث","الفريق الرابع"];
+
+function renderTeamInputs(){
+  const box = $("ptNames"), n = parseInt($("ptN").value, 10);
+  const old = []; box.querySelectorAll("input").forEach(function(x){ old.push(x.value); });
+  box.innerHTML = "";
+  for(let i = 0; i < n; i++){
+    const f = el("div", "field");
+    const lab = el("label", null, "اسم الفريق " + (i + 1)); lab.htmlFor = "ptn" + i;
+    const dot = el("span", "tdot"); dot.style.background = PARTY_COLORS[i]; lab.prepend(dot);
+    const inp = el("input"); inp.id = "ptn" + i; inp.type = "text"; inp.maxLength = 20;
+    inp.placeholder = DEFAULT_TEAMS[i]; inp.value = old[i] || "";
+    f.appendChild(lab); f.appendChild(inp); box.appendChild(f);
+  }
+}
+$("ptN").addEventListener("change", renderTeamInputs);
+$("mParty").addEventListener("click", function(){ $("ptMsg").textContent = ""; pickerInfo("p"); show("sPartySetup"); });
+$("partyBack").addEventListener("click", function(){ show("sHome"); });
+
+function partyStart(teams, cfg){
+  const qs = pickQuestions(cfg);
+  if(!qs.length){ $("ptMsg").textContent = "لا توجد أسئلة بهذه الاختيارات."; show("sPartySetup"); return; }
+  party = { teams:teams.map(function(t, i){ return {n:t.n, c:PARTY_COLORS[i], s:0}; }), cfg:cfg, qs:qs, idx:0, clock:null, revealed:false };
+  show("sParty"); partyRender();
+}
+$("partyGo").addEventListener("click", function(){
+  const teams = [];
+  document.querySelectorAll("#ptNames input").forEach(function(x, i){ teams.push({n:x.value.trim() || DEFAULT_TEAMS[i]}); });
+  partyStart(teams, readPicker("p"));
+});
+
+function partyStrip(){
+  const s = $("pyStrip"); s.innerHTML = "";
+  party.teams.forEach(function(t){
+    const c = el("span", "t", t.n); c.style.background = t.c;
+    c.appendChild(el("b", null, t.s)); s.appendChild(c);
+  });
+}
+function partyRender(){
+  const q = BANK[party.qs[party.idx]], g = isGold(party.idx, party.qs.length, party.cfg.gold);
+  party.revealed = false;
+  partyStrip();
+  $("pyCount").textContent = "السؤال " + (party.idx + 1) + " من " + party.qs.length;
+  setBand($("pyBand"), q, g);
+  $("pyText").textContent = q.q;
+  paintOptions($("pyOpts"), q, null);
+  $("pyReveal").hidden = false;
+  $("pyFb").hidden = true;
+  if(party.clock) party.clock.stop();
+  party.clock = runClock($("pyRing"), party.cfg.tm, partyReveal);
+}
+function partyReveal(){
+  if(party.revealed) return;
+  party.revealed = true;
+  if(party.clock) party.clock.stop();
+  const q = BANK[party.qs[party.idx]], g = isGold(party.idx, party.qs.length, party.cfg.gold);
+  const box = $("pyOpts");
+  box.classList.add("locked");
+  box.children[q.a].classList.add("right");
+  $("pyRight").textContent = "الإجابة الصحيحة: " + q.o[q.a];
+  $("pyRight").className = "verdict isok";
+  $("pyWhy").textContent = q.why;
+  $("pyAsk").textContent = "من أجاب إجابة صحيحة؟ (" + (g ? "نقطتان لكل فريق" : "نقطة لكل فريق") + ")";
+  const tb = $("pyTeams"); tb.innerHTML = "";
+  party.teams.forEach(function(t, i){
+    const b = el("button", "tbtn", t.n);
+    b.type = "button"; b.style.background = t.c; b.dataset.i = i; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
+    tb.appendChild(b);
+  });
+  $("pyNext").textContent = (party.idx === party.qs.length - 1) ? "احتسب واعرض النتيجة" : "احتسب وانتقل للتالي";
+  $("pyReveal").hidden = true;
+  $("pyFb").hidden = false;
+}
+$("pyReveal").addEventListener("click", partyReveal);
+$("pyNext").addEventListener("click", function(){
+  const pts = isGold(party.idx, party.qs.length, party.cfg.gold) ? 2 : 1;
+  document.querySelectorAll("#pyTeams .tbtn").forEach(function(b){
+    if(b.getAttribute("aria-pressed") === "true") party.teams[+b.dataset.i].s += pts;
+  });
+  if(party.idx === party.qs.length - 1) partyEnd(); else { party.idx++; partyRender(); }
+});
+$("pyQuit").addEventListener("click", function(){
+  if(!confirm("هل تريد إنهاء الجولة وعرض النتيجة الحالية؟")) return;
+  if(party.clock) party.clock.stop();
+  partyEnd();
+});
+function partyEnd(){
+  const list = party.teams.slice().sort(function(a, b){ return b.s - a.s; });
+  renderPodium($("pyPodium"), list, "نقطة");
+  const tb = document.querySelector("#pyBoard tbody"); tb.innerHTML = "";
+  list.forEach(function(t, i){
+    const tr = el("tr");
+    tr.appendChild(el("td", "rank", i + 1));
+    const td = el("td"); const d = el("span", "tdot"); d.style.background = t.c; td.appendChild(d);
+    td.appendChild(document.createTextNode(t.n)); tr.appendChild(td);
+    tr.appendChild(el("td"));
+    tr.appendChild(el("td", "n", t.s));
+    tb.appendChild(tr);
+  });
+  show("sPartyEnd");
+}
+$("pyAgain").addEventListener("click", function(){ partyStart(party.teams, party.cfg); });
+$("pyHome").addEventListener("click", function(){ show("sHome"); });
+
+/* ============================================================
+   شاشة الإعدادات
+   ============================================================ */
+const GAS_CODE = [
+"// مخزن مسابقة العائلة — يحفظ الغرف مؤقتًا (6 ساعات) في ذاكرة السكربت",
+"const C = CacheService.getScriptCache();",
+"",
+"function doGet(e){",
+"  const pin = (e.parameter.pin || '').toString();",
+"  if(pin === '_ping') return out({ok:true});",
+"  return out(JSON.parse(C.get('room_' + pin) || 'null'));",
+"}",
+"",
+"function doPost(e){",
+"  const b = JSON.parse(e.postData.contents);",
+"  const key = 'room_' + b.pin;",
+"  const lock = LockService.getScriptLock();",
+"  lock.waitLock(10000);",
+"  try {",
+"    let room = JSON.parse(C.get(key) || 'null');",
+"    if (b.action === 'put') room = b.room;",
+"    else if (b.action === 'merge') { room = room || {}; Object.keys(b.obj).forEach(function(k){ room[k] = b.obj[k]; }); }",
+"    else if (b.action === 'set') {",
+"      room = room || {};",
+"      let o = room;",
+"      for (let i = 0; i < b.path.length - 1; i++) {",
+"        const k = b.path[i];",
+"        if (typeof o[k] !== 'object' || o[k] === null) o[k] = {};",
+"        o = o[k];",
+"      }",
+"      o[b.path[b.path.length - 1]] = b.value;",
+"    }",
+"    C.put(key, JSON.stringify(room), 21600);",
+"    return out({ok:true});",
+"  } finally { lock.releaseLock(); }",
+"}",
+"",
+"function out(obj){",
+"  return ContentService.createTextOutput(JSON.stringify(obj))",
+"    .setMimeType(ContentService.MimeType.JSON);",
+"}"
+].join("\n");
+$("gasCode").textContent = GAS_CODE;
+
+function paintCfg(){
+  $("bk").value = CFG.backend;
+  $("fbUrl").value = CFG.firebaseUrl || "";
+  $("gasUrl").value = CFG.gasUrl || "";
+  $("fbWrap").style.display = CFG.backend === "firebase" ? "" : "none";
+  $("gasWrap").style.display = CFG.backend === "gas" ? "" : "none";
+  $("fbHelp").style.display = CFG.backend === "firebase" ? "" : "none";
+  $("gasHelp").style.display = CFG.backend === "gas" ? "" : "none";
+  const names = {local:"تجربة محلية", firebase:"Firebase", gas:"Google Apps Script"};
+  $("netLine").innerHTML = '<span class="dot ' + (CFG.backend === "local" || Net.base ? "good" : "bad") + '"></span>مخزن المسابقة الجماعية: ' + names[CFG.backend];
+}
+$("mSettings").addEventListener("click", function(){ paintCfg(); $("cfgMsg").textContent = ""; show("sSettings"); });
+$("cfgBack").addEventListener("click", function(){ paintCfg(); show("sHome"); });
+$("bk").addEventListener("change", function(){ CFG.backend = this.value; paintCfg(); });
+$("saveCfg").addEventListener("click", async function(){
+  CFG.backend = $("bk").value;
+  CFG.firebaseUrl = $("fbUrl").value.trim();
+  CFG.gasUrl = $("gasUrl").value.trim();
+  saveCfg(); paintCfg();
+  $("cfgMsg").textContent = "جارٍ الاختبار...";
+  try{ await Net.ping(); $("cfgMsg").textContent = "الاتصال يعمل. حُفظت الإعدادات."; }
+  catch(e){ $("cfgMsg").textContent = "تعذّر الاتصال بالمخزن. راجع الرابط والصلاحيات."; }
+});
+
+/* ---------- التهيئة ---------- */
+buildPicker("hPick", "h");
+buildPicker("sPick", "s");
+buildPicker("pPick", "p");
+renderTeamInputs();
+paintCfg();
+/* رابط الدعوة: ملف#1234 يفتح شاشة الانضمام والرمز معبّأ */
+if(/^#\d{4}$/.test(location.hash)){ $("jp").value = location.hash.slice(1); show("sJoin"); }
+</script>
+</body>
+</html>
